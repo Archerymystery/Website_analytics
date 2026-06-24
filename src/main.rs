@@ -1,13 +1,15 @@
 use csv::{Reader, StringRecord, StringRecordsIter, Writer};
-use std::cmp::Reverse;
-use std::env;
 use std::{
+    cmp::Reverse,
     collections::{BTreeMap, BinaryHeap, HashSet},
+    env,
     error::Error,
     fs::File,
     io::BufReader,
     iter::Peekable,
 };
+
+const MAX_CHANK: usize = 1000000;
 struct HeapItem {
     key: i64,
     source_id: u64,
@@ -53,14 +55,14 @@ fn sort_csv(filename: &str, filename_sorted: &str) -> Result<(), Box<dyn Error>>
     let file = File::open(filename)?;
     let mut rdr = csv::Reader::from_reader(file);
     let header = rdr.headers()?.clone();
-    let mut batch = Vec::with_capacity(1000000);
+    let mut batch = Vec::with_capacity(MAX_CHANK);
     let mut part = 0;
 
     for result in rdr.records() {
         let record = result?;
         batch.push(record);
 
-        if batch.len() == 10 {
+        if batch.len() == MAX_CHANK {
             process_batch(&batch, part)?;
             part += 1;
             batch.clear();
