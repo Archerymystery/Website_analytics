@@ -53,7 +53,7 @@ fn sort_csv(filename: &str, filename_sorted: &str) -> Result<(), Box<dyn Error>>
     let file = File::open(filename)?;
     let mut rdr = csv::Reader::from_reader(file);
     let header = rdr.headers()?.clone();
-    let mut batch = Vec::with_capacity(10);
+    let mut batch = Vec::with_capacity(1000000);
     let mut part = 0;
 
     for result in rdr.records() {
